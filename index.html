@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulaire de Candidature en Ligne</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl my-8">
+    <h2 class="text-3xl font-bold mb-2 text-slate-800 text-center">Formulaire de Candidature</h2>
+    <p class="text-slate-500 text-center mb-6 text-sm">Postulez directement auprès de l'université de votre choix</p>
+
+    <!-- Formulaire avec redirection directe vers votre nouvelle URL Google Apps Script -->
+    <form action="https://script.google.com/macros/s/AKfycbyGZzv64fTH3RAoi8oZyNCyASr-S6piG3jQFqu1foFAg4oV2fzSSXFmDcIJUGD0Sjvrzg/exec" method="POST" class="space-y-4">
+      
+      <!-- Infos Personnelles -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1">Nom complet *</label>
+          <input type="text" id="fullName" name="fullName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Jean Dupont">
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Adresse Email *</label>
+          <input type="email" id="email" name="email" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="jean.dupont@example.com">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="phone" class="block text-sm font-medium text-slate-700 mb-1">Téléphone / WhatsApp *</label>
+          <input type="tel" id="phone" name="phone" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="+33 6 12 34 56 78">
+        </div>
+        
+        <!-- Niveau d'étude -->
+        <div>
+          <label for="degreeLevel" class="block text-sm font-medium text-slate-700 mb-1">Niveau d'étude désiré *</label>
+          <select id="degreeLevel" name="degreeLevel" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="">-- Sélectionnez le niveau --</option>
+            <option value="Licence / Bachelor">Licence / Bachelor (Bac +3)</option>
+            <option value="Master">Master (Bac +5)</option>
+            <option value="Doctorat / PhD">Doctorat / PhD</option>
+            <option value="Formation Professionnelle">Formation Professionnelle</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Choix Académiques -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="country" class="block text-sm font-medium text-slate-700 mb-1">Pays d'étude *</label>
+          <select id="country" name="country" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="">-- Chargement des pays... --</option>
+          </select>
+        </div>
+        <div>
+          <label for="university" class="block text-sm font-medium text-slate-700 mb-1">Université *</label>
+          <select id="university" name="university" disabled required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-slate-100 disabled:cursor-not-allowed">
+            <option value="">-- Choisir d'abord un pays --</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="fieldOfStudy" class="block text-sm font-medium text-slate-700 mb-1">Filière / Domaine d'étude *</label>
+        <input type="text" id="fieldOfStudy" name="fieldOfStudy" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Ex: Informatique, Droit, Marketing...">
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-md">
+        Envoyer ma candidature
+      </button>
+
+    </form>
+  </div>
+
+  <script>
+    const countrySelect = document.getElementById('country');
+    const universitySelect = document.getElementById('university');
+    let globalUnivData = [];
+
+    const fallbackCountries = [
+      "Afghanistan", "Afrique du Sud", "Algérie", "Allemagne", "Angola", "Arabie Saoudite", "Argentine", "Australie", 
+      "Autriche", "Belgique", "Bénin", "Brésil", "Burkina Faso", "Burundi", "Cameroun", "Canada", "Chili", "Chine", 
+      "Colombie", "Congo", "Corée du Sud", "Côte d'Ivoire", "Danemark", "Égypte", "Émirats Arabes Unis", "Espagne", 
+      "États-Unis", "Éthiopie", "Finlande", "France", "Gabon", "Ghana", "Grèce", "Guinée", "Haïti", "Inde", "Indonésie", 
+      "Irlande", "Italie", "Japon", "Kenya", "Liban", "Madagascar", "Mali", "Maroc", "Maurice", "Mexique", "Niger", 
+      "Nigeria", "Norvège", "Ouganda", "Pakistan", "Pays-Bas", "Pérou", "Pologne", "Portugal", "Rép. Dém. du Congo", 
+      "Royaume-Uni", "Russie", "Sénégal", "Suède", "Suisse", "Tchad", "Togo", "Tunisie", "Turquie", "Vietnam"
+    ];
+
+    async function loadCountries() {
+      let countries = [];
+      try {
+        const res = await fetch('https://restcountries.com/3.1/all?fields=name');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        countries = data.map(c => c.name.common);
+      } catch (err1) {
+        try {
+          const res2 = await fetch('https://countriesnow.space/api/v0.1/countries/iso');
+          if (!res2.ok) throw new Error();
+          const data2 = await res2.json();
+          countries = data2.data.map(c => c.name);
+        } catch (err2) {
+          countries = fallbackCountries;
+        }
+      }
+
+      countries.sort((a, b) => a.localeCompare(b));
+      countrySelect.innerHTML = '<option value="">-- Choisissez un pays --</option>';
+      countries.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        countrySelect.appendChild(opt);
+      });
+    }
+
+    async function fetchUniversitiesData() {
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json');
+        globalUnivData = await res.json();
+      } catch (err) {
+        console.error('Erreur lors de la récupération des universités:', err);
+      }
+    }
+
+    countrySelect.addEventListener('change', (e) => {
+      const selectedCountry = e.target.value;
+      if (!selectedCountry) {
+        universitySelect.disabled = true;
+        universitySelect.innerHTML = '<option value="">-- Choisir d\'abord un pays --</option>';
+        return;
+      }
+
+      universitySelect.innerHTML = '<option value="">Recherche des universités...</option>';
+      
+      const filtered = globalUnivData
+        .filter(u => u.country.toLowerCase().includes(selectedCountry.toLowerCase()) || selectedCountry.toLowerCase().includes(u.country.toLowerCase()))
+        .map(u => u.name)
+        .sort((a, b) => a.localeCompare(b));
+
+      if (filtered.length === 0) {
+        universitySelect.innerHTML = '<option value="">Aucune université trouvée dans la base</option>';
+        universitySelect.disabled = true;
+        return;
+      }
+
+      universitySelect.innerHTML = '<option value="">-- Choisissez une université --</option>';
+      filtered.forEach(univ => {
+        const opt = document.createElement('option');
+        opt.value = univ;
+        opt.textContent = univ;
+        universitySelect.appendChild(opt);
+      });
+      universitySelect.disabled = false;
+    });
+
+    loadCountries();
+    fetchUniversitiesData();
+  </script>
+</body>
+</html>
